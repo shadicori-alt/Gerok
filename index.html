@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>بسم الله - نظام التواصل الذكي</title>
+  <!-- Tailwind CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    .page { display: none; }
+    .page.active { display: block; }
+    .chat-bubble { max-width: 80%; padding: 10px 15px; border-radius: 20px; margin: 5px 0; }
+    .user { background: #3B82F6; color: white; align-self: flex-end; }
+    .ai { background: #E5E7EB; color: #1F2937; align-self: flex-start; }
+    #chat-window { transition: all 0.3s; height: 500px; }
+    .dark { background: #1f2937; color: white; }
+    .dark .bg-white { background: #374151; }
+    .dark .text-gray-800 { color: #e5e7eb; }
+    .dark .border-gray-200 { border-color: #4b5563; }
+    .typing { opacity: 0.7; font-style: italic; }
+  </style>
+</head>
+<body class="bg-gray-100">
+
+  <!-- Navbar -->
+  <nav class="bg-blue-600 text-white p-4 shadow-lg sticky top-0 z-40">
+    <div class="container mx-auto flex justify-between items-center">
+      <h1 class="text-xl font-bold">بسم الله</h1>
+      <div class="flex gap-4 items-center">
+        <button onclick="showPage('home')" class="hover:underline">الرئيسية</button>
+        <button onclick="showPage('orders')" class="hover:underline">الطلبات</button>
+        <button onclick="showPage('agents')" class="hover:underline">المناديب</button>
+        <button onclick="showPage('products')" class="hover:underline">المنتجات</button>
+        <button onclick="showPage('reports')" class="hover:underline">التقارير</button>
+        <button onclick="showPage('messages')" class="hover:underline">الرسائل</button>
+        <button onclick="showPage('ai')" class="hover:underline">الذكاء</button>
+        <button onclick="showPage('settings')" class="hover:underline">الإعدادات</button>
+        <button id="theme-btn" class="hover:underline"><i class="fas fa-moon"></i></button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Pages Container -->
+  <div class="container mx-auto mt-8 px-4">
+
+    <!-- Home Page -->
+    <div id="home" class="page active">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div class="bg-white p-6 rounded-xl shadow-md text-center">
+          <i class="fas fa-shopping-cart text-4xl text-blue-600 mb-2"></i>
+          <h3 class="text-2xl font-bold">156</h3>
+          <p>طلبات اليوم</p>
+        </div>
+        <div class="bg-white p-6 rounded-xl shadow-md text-center">
+          <i class="fas fa-users text-4xl text-green-600 mb-2"></i>
+          <h3 class="text-2xl font-bold">12</h3>
+          <p>مناديب نشطين</p>
+        </div>
+        <div class="bg-white p-6 rounded-xl shadow-md text-center">
+          <i class="fas fa-chart-line text-4xl text-purple-600 mb-2"></i>
+          <h3 class="text-2xl font-bold">ج.م 45,200</h3>
+          <p>المبيعات</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Orders Page -->
+    <div id="orders" class="page">
+      <div class="bg-white p-6 rounded-xl shadow-md">
+        <h2 class="text-xl font-bold mb-4">إدارة الطلبات</h2>
+        <input type="text" id="search-orders" placeholder="ابحث..." class="w-full p-3 border rounded-lg mb-4" onkeyup="filterTable('orders-table', this.value)">
+        <table id="orders-table" class="w-full">
+          <thead class="bg-gray-200"><tr><th class="p-2">رقم</th><th>العميل</th><th>الحالة</th><th>التاريخ</th><th>إجراء</th></tr></thead>
+          <tbody>
+            <tr><td class="p-2">123</td><td>محمد</td><td><span class="bg-yellow-200 px-2 py-1 rounded">قيد التنفيذ</span></td><td>13/11</td><td><button class="bg-green-600 text-white px-2 py-1 rounded text-xs">تعيين</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Agents, Products, Reports, Messages, AI, Settings -->
+    <div id="agents" class="page"><div class="bg-white p-6 rounded-xl shadow-md"><h2 class="text-xl font-bold mb-4">المناديب</h2><p>12 مندوب نشط</p></div></div>
+    <div id="products" class="page"><div class="bg-white p-6 rounded-xl shadow-md"><h2 class="text-xl font-bold mb-4">المنتجات</h2><p>كتالوج من Shopify</p></div></div>
+    <div id="reports" class="page">
+      <div class="bg-white p-6 rounded-xl shadow-md">
+        <h2 class="text-xl font-bold mb-4">التقارير</h2>
+        <canvas id="salesChart" height="100"></canvas>
+      </div>
+    </div>
+    <div id="messages" class="page">
+      <div class="bg-white p-6 rounded-xl shadow-md">
+        <h2 class="text-xl font-bold mb-4">الرسائل</h2>
+        <div class="p-3 border rounded-lg mb-2">
+          <p class="font-semibold">محمد: متى يوصل الطلب؟</p>
+          <p class="text-xs text-gray-500">واتساب • منذ 5 دقايق</p>
+        </div>
+      </div>
+    </div>
+    <div id="ai" class="page">
+      <div class="bg-white p-6 rounded-xl shadow-md">
+        <h2 class="text-xl font-bold mb-4">إعدادات Grok API</h2>
+        <input id="api-key" type="password" placeholder="xai-..." class="w-full p-3 border rounded-lg mb-2">
+        <button onclick="saveAPIKey()" class="w-full bg-blue-600 text-white py-2 rounded-lg mb-2">حفظ</button>
+        <input id="test-prompt" type="text" placeholder="اكتب سؤال..." class="w-full p-3 border rounded-lg mb-2">
+        <button onclick="testAPI()" class="w-full bg-green-600 text-white py-2 rounded-lg">اختبار</button>
+        <div id="test-result" class="mt-4 p-3 bg-gray-100 rounded-lg hidden"></div>
+      </div>
+    </div>
+    <div id="settings" class="page"><div class="bg-white p-6 rounded-xl shadow-md"><h2 class="text-xl font-bold mb-4">الإعدادات</h2><p>RTL • عربي • نسخ احتياطي</p></div></div>
+  </div>
+
+  <!-- AI Chat Button -->
+  <button id="chat-toggle" class="fixed bottom-6 left-6 bg-blue-600 text-white p-4 rounded-full shadow-lg hover:bg-blue-700 z-50">
+    <i class="fas fa-robot text-xl"></i>
+    <span id="notif" class="absolute -top-1 -right-1 h-3 w-3 bg-red-500 rounded-full hidden"></span>
+  </button>
+
+  <!-- Chat Window -->
+  <div id="chat-window" class="fixed bottom-20 left-6 w-80 bg-white rounded-xl shadow-xl hidden flex flex-col z-50 dark:bg-gray-800">
+    <div class="bg-blue-600 text-white p-4 rounded-t-xl flex justify-between items-center">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 bg-gray-300 rounded-full"></div>
+        <div><p class="font-bold">Grok</p><p class="text-xs">متصل</p></div>
+      </div>
+      <button id="close-chat" class="text-white"><i class="fas fa-times"></i></button>
+    </div>
+    <div id="chat-messages" class="flex-1 p-4 overflow-y-auto flex flex-col gap-2"></div>
+    <div class="p-4 border-t">
+      <div class="flex gap-2">
+        <input id="chat-input" type="text" placeholder="اكتب أمرك..." class="flex-1 p-2 border rounded-lg">
+        <button id="send-btn" class="bg-blue-600 text-white p-2 rounded-lg"><i class="fas fa-paper-plane"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript (كل شيء داخلي) -->
+  <script>
+    // Page Navigation
+    function showPage(id) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    // Theme Toggle
+    document.getElementById('theme-btn').onclick = () => {
+      document.body.classList.toggle('dark');
+      localStorage.setItem('theme', document.body.classList.contains('dark') ? 'dark' : 'light');
+    };
+    if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark');
+
+    // Chart
+    if (document.getElementById('salesChart')) {
+      new Chart(document.getElementById('salesChart'), {
+        type: 'line',
+        data: { labels: ['يناير','فبراير','مارس'], datasets: [{ label: 'المبيعات', data: [12000, 19000, 45200], borderColor: '#3B82F6' }] }
+      });
+    }
+
+    // Search Filter
+    function filterTable(tableId, query) {
+      const rows = document.querySelectorAll(`#${tableId} tbody tr`);
+      rows.forEach(row => {
+        row.style.display = row.textContent.includes(query) ? '' : 'none';
+      });
+    }
+
+    // Grok API
+    const GROK_URL = "https://api.x.ai/v1/chat/completions";
+    async function callGrok(prompt) {
+      const key = localStorage.getItem('grok_key');
+      if (!key) throw new Error("احفظ مفتاح API أولاً");
+      const res = await fetch(GROK_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${key}` },
+        body: JSON.stringify({ model: "grok-beta", messages: [{ role: "user", content: prompt }], temperature: 0.7 })
+      });
+      if (!res.ok) throw new Error("فشل الاتصال");
+      const data = await res.json();
+      return data.choices[0].message.content;
+    }
+
+    // Save & Test API
+    function saveAPIKey() {
+      const key = document.getElementById('api-key').value.trim();
+      if (key) { localStorage.setItem('grok_key', key); alert('تم الحفظ!'); }
+    }
+    async function testAPI() {
+      const prompt = document.getElementById('test-prompt').value;
+      const result = document.getElementById('test-result');
+      if (!prompt) return;
+      result.classList.remove('hidden'); result.innerHTML = 'جاري...';
+      try {
+        const res = await callGrok(prompt);
+        result.innerHTML = `<p class="font-bold">الرد:</p><p>${res}</p>`;
+      } catch (e) { result.innerHTML = `<p class="text-red-600">${e.message}</p>`; }
+    }
+
+    // Chat System
+    const chatToggle = document.getElementById('chat-toggle');
+    const chatWindow = document.getElementById('chat-window');
+    const closeChat = document.getElementById('close-chat');
+    const chatMessages = document.getElementById('chat-messages');
+    const chatInput = document.getElementById('chat-input');
+    const sendBtn = document.getElementById('send-btn');
+    const notif = document.getElementById('notif');
+
+    chatToggle.onclick = () => { chatWindow.classList.toggle('hidden'); notif.classList.add('hidden'); };
+    closeChat.onclick = () => chatWindow.classList.add('hidden');
+    sendBtn.onclick = sendMessage;
+    chatInput.addEventListener('keypress', e => e.key === 'Enter' && sendMessage());
+
+    function addMsg(text, type) {
+      const div = document.createElement('div');
+      div.className = `chat-bubble ${type}`;
+      div.textContent = text;
+      chatMessages.appendChild(div);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+      return div;
+    }
+
+    async function sendMessage() {
+      const msg = chatInput.value.trim();
+      if (!msg) return;
+      addMsg(msg, 'user');
+      chatInput.value = '';
+      const typing = addMsg('يكتب...', 'ai'); typing.classList.add('typing');
+      try {
+        const res = await callGrok(msg);
+        typing.remove();
+        addMsg(res, 'ai');
+      } catch (e) {
+        typing.remove();
+        addMsg('خطأ: ' + e.message, 'ai');
+      }
+    }
+
+    // Notification
+    setTimeout(() => notif.classList.remove('hidden'), 3000);
+  </script>
+</body>
+</html>
